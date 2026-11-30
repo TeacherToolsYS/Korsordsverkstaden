@@ -102,11 +102,11 @@ function boot() {
     main.querySelectorAll('.editor input:not([type=file]),.editor textarea,.editor select').forEach(el=>el.addEventListener('input',persist));
     function fail(e){$('editor-error').textContent=e.message||'Något gick fel.';$('editor-error').hidden=false;$('editor-error').scrollIntoView({block:'nearest'});}
     function valid(){try{collect();const ex=exercise(d);$('editor-error').hidden=true;return ex;}catch(e){fail(e);return null;}}
-    let activeEx=null;
-    function update(){const ex=valid();if(ex){activeEx=ex;renderExercise($('exercise'),ex,false);save(key,d);$('draft-status').textContent='Förhandsvisningen är uppdaterad.';}}
+    let activeEx=null,renderedDraft='';
+    function update(){const ex=valid();if(ex){activeEx=ex;renderedDraft=JSON.stringify(d);renderExercise($('exercise'),ex,false);save(key,d);$('draft-status').textContent='Förhandsvisningen är uppdaterad.';}}
     $('update').onclick=update;
     // Exports reflect the current editor. Reuse the displayed math set until inputs change.
-    function current(){const ex=valid();if(!ex)return null;if(math&&activeEx&&ex.title===activeEx.title&&ex.mathType===activeEx.mathType&&ex.questions.length===activeEx.questions.length)return activeEx;return ex;}
+    function current(){const ex=valid();if(!ex)return null;if(activeEx&&JSON.stringify(d)===renderedDraft)return activeEx;return ex;}
     $('export-student').onclick=()=>{const ex=current();if(ex){exportStudent(ex);toast('Elevfilen laddas ner. Bifoga den i Teams.');}};
     $('print-sheet').onclick=()=>{const ex=current();if(ex)printExercise(ex,false);};
     if($('print-key'))$('print-key').onclick=()=>{const ex=current();if(ex)printExercise(ex,true);};
